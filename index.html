@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Donjon Pamplemouche</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?t=2">
+</head>
+<body>
+
+<div id="rotate-notice">
+  <div>Tourne ton appareil<br><small>Le donjon se joue en paysage</small></div>
+</div>
+
+<div class="modal-overlay active" id="login-screen">
+  <div class="modal">
+    <h2>Bienvenue, Héros</h2>
+    <div class="tab-bar">
+      <button class="active" id="tab-login">Connexion</button>
+      <button id="tab-register">Inscription</button>
+    </div>
+    <div id="form-login">
+      <div class="form-group"><label>Pseudo</label><input type="text" id="login-user" maxlength="16" autocomplete="username"></div>
+      <div class="form-group"><label>Mot de passe</label><input type="password" id="login-pass" autocomplete="current-password"></div>
+      <button class="btn btn-gold btn-block" id="btn-login">Connexion</button>
+      <div class="form-msg" id="login-msg"></div>
+    </div>
+    <div id="form-register" style="display:none">
+      <div class="form-group"><label>Pseudo</label><input type="text" id="reg-user" maxlength="16" autocomplete="username"></div>
+      <div class="form-group"><label>Mot de passe</label><input type="password" id="reg-pass" autocomplete="new-password"></div>
+      <div class="form-group"><label>Confirmer le mot de passe</label><input type="password" id="reg-pass2" autocomplete="new-password"></div>
+      <button class="btn btn-pink btn-block" id="btn-register">Inscription</button>
+      <div class="form-msg" id="reg-msg"></div>
+    </div>
+  </div>
+</div>
+
+<div id="game-root" class="hidden">
+  <canvas id="game"></canvas>
+
+  <div id="hud">
+    <div id="hud-left">
+      <div class="hud-row"><span class="lbl">Héros</span><span id="hud-name">—</span></div>
+      <div class="hud-row"><span class="lbl">Âmes</span><span id="hud-souls">0</span></div>
+      <div class="hud-row"><span class="lbl">PV</span><span id="hud-hp">3</span></div>
+    </div>
+    <div id="hud-right">
+      <button id="btn-menu" class="icon-btn">☰</button>
+    </div>
+  </div>
+
+  <!-- Mobile touch controls -->
+  <div id="touch-controls">
+    <div id="joy">
+      <div id="joy-stick"></div>
+    </div>
+    <div id="buttons">
+      <button class="tbtn" id="tb-jump">↑</button>
+      <button class="tbtn" id="tb-attack">⚔</button>
+      <button class="tbtn" id="tb-s1">1</button>
+      <button class="tbtn" id="tb-s2">2</button>
+    </div>
+  </div>
+
+  <!-- Menu -->
+  <div id="menu" class="screen hidden">
+    <div class="panel">
+      <h2>Menu</h2>
+      <h3>Capacités équipées</h3>
+      <div id="equipped-slots">
+        <div class="slot"><div class="slot-label">Attaque</div><div id="slot-attack" class="slot-value">—</div></div>
+        <div class="slot"><div class="slot-label">Spécial 1</div><div id="slot-s1" class="slot-value">—</div></div>
+        <div class="slot"><div class="slot-label">Spécial 2</div><div id="slot-s2" class="slot-value">—</div></div>
+      </div>
+      <h3>Capacités débloquées</h3>
+      <div id="unlocked-list"></div>
+      <h3>Âmes ↔ PAMP</h3>
+      <div class="conv-row">
+        <input type="number" id="conv-amount" min="1" value="1000" />
+        <button id="conv-souls-pamp" class="btn">Âmes → PAMP</button>
+        <button id="conv-pamp-souls" class="btn">PAMP → Âmes</button>
+      </div>
+      <div id="conv-msg" class="msg"></div>
+      <button id="btn-close-menu" class="btn wide">Reprendre</button>
+    </div>
+  </div>
+
+  <!-- Death screen -->
+  <div id="death-screen" class="screen hidden">
+    <div class="panel">
+      <h2>Tu es tombé.</h2>
+      <p>Ton héros revient au dernier feu de camp.</p>
+      <button id="btn-respawn" class="btn wide">Revenir</button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden"></div>
+</div>
+
+<script src="js/auth.js?t=1"></script>
+<script src="js/save.js?t=1"></script>
+<script src="js/particles.js?t=1"></script>
+<script src="js/abilities.js?t=1"></script>
+<script src="js/rooms/castle_entrance.js?t=1"></script>
+<script src="js/world.js?t=1"></script>
+<script src="js/physics.js?t=1"></script>
+<script src="js/enemies.js?t=1"></script>
+<script src="js/player.js?t=1"></script>
+<script src="js/renderer.js?t=1"></script>
+<script src="js/input.js?t=1"></script>
+<script src="js/ui.js?t=1"></script>
+<script src="js/main.js?t=1"></script>
+</body>
+</html>
