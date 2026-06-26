@@ -22,47 +22,23 @@
     }
   }
 
-  async function login(username, password) {
-    const r = await fetch('/api/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username, password })
-    });
-    const d = await r.json();
-    if (d && d.ok && d.token) {
-      setToken(d.token);
-      return { ok: true, username: d.username };
-    }
-    return { ok: false, error: (d && d.error) || 'Erreur de connexion' };
-  }
-
-  async function register(username, password) {
-    const r = await fetch('/api/register', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username, password })
-    });
-    const d = await r.json();
-    if (d && d.ok && d.token) {
-      setToken(d.token);
-      return { ok: true, username: d.username };
-    }
-    return { ok: false, error: (d && d.error) || 'Erreur d\'inscription' };
-  }
+  // Credential submission (login / register) is now owned by the centralized
+  // Pamplemouche login page (https://login.pamplemouche.com). The inline
+  // fetch('/api/login') / fetch('/api/register') flow has been removed; the UI
+  // redirects there via PampAuth.redirectToLogin().
 
   window.Donjon = window.Donjon || {};
   window.Donjon.auth = {
-    get token() { return token; },
+    get token() { return (window.PampAuth && PampAuth.getToken()) || token; },
     headers() {
-      return token ? { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' } : { 'Content-Type': 'application/json' };
+      const t = this.token;
+      return t ? { 'Authorization': 'Bearer ' + t, 'Content-Type': 'application/json' } : { 'Content-Type': 'application/json' };
     },
-    isAuthed() { return !!token; },
+    isAuthed() { return !!this.token; },
     clear() {
       token = '';
       localStorage.removeItem('donjon_token');
     },
-    setToken,
-    login,
-    register
+    setToken
   };
 })();

@@ -224,57 +224,15 @@
     if (bindLoginForm._bound) return;
     bindLoginForm._bound = true;
 
-    const tabLogin = document.getElementById('tab-login');
-    const tabReg = document.getElementById('tab-register');
-    const formLogin = document.getElementById('form-login');
-    const formReg = document.getElementById('form-register');
-    const loginMsg = document.getElementById('login-msg');
-    const regMsg = document.getElementById('reg-msg');
-
-    function switchTab(which) {
-      loginMsg.textContent = '';
-      regMsg.textContent = '';
-      tabLogin.classList.toggle('active', which === 'login');
-      tabReg.classList.toggle('active', which === 'register');
-      formLogin.style.display = which === 'login' ? 'block' : 'none';
-      formReg.style.display = which === 'register' ? 'block' : 'none';
+    // Primary sign-in / sign-up now goes to the centralized Pamplemouche login.
+    // The central login page owns credential submission; it redirects back here
+    // with the token, which PampAuth resolves on the next load.
+    const btn = document.getElementById('btn-central-login');
+    if (btn) {
+      btn.addEventListener('click', () => {
+        if (window.PampAuth) PampAuth.redirectToLogin();
+      });
     }
-    tabLogin.addEventListener('click', () => switchTab('login'));
-    tabReg.addEventListener('click', () => switchTab('register'));
-
-    async function doLogin() {
-      loginMsg.textContent = '';
-      const u = document.getElementById('login-user').value.trim();
-      const p = document.getElementById('login-pass').value;
-      if (!u || !p) { loginMsg.textContent = 'Remplis tous les champs'; return; }
-      const r = await Donjon.auth.login(u, p).catch(() => ({ ok: false, error: 'Erreur réseau' }));
-      if (!r.ok) { loginMsg.textContent = r.error; return; }
-      finishLogin();
-    }
-    async function doRegister() {
-      regMsg.textContent = '';
-      const u = document.getElementById('reg-user').value.trim();
-      const p = document.getElementById('reg-pass').value;
-      const p2 = document.getElementById('reg-pass2').value;
-      if (!u || !p) { regMsg.textContent = 'Remplis tous les champs'; return; }
-      if (p !== p2) { regMsg.textContent = 'Les mots de passe ne correspondent pas'; return; }
-      if (p.length < 4) { regMsg.textContent = 'Mot de passe: 4+ caractères'; return; }
-      const r = await Donjon.auth.register(u, p).catch(() => ({ ok: false, error: 'Erreur réseau' }));
-      if (!r.ok) { regMsg.textContent = r.error; return; }
-      finishLogin();
-    }
-
-    document.getElementById('btn-login').addEventListener('click', doLogin);
-    document.getElementById('btn-register').addEventListener('click', doRegister);
-
-    // Enter key submits the active form
-    formLogin.addEventListener('keydown', (e) => { if (e.key === 'Enter') doLogin(); });
-    formReg.addEventListener('keydown', (e) => { if (e.key === 'Enter') doRegister(); });
-  }
-
-  async function finishLogin() {
-    document.getElementById('login-screen').classList.remove('active');
-    await startGame();
   }
 
   async function startGame() {
@@ -324,6 +282,17 @@
 
   async function boot() {
     Donjon.UI.init();
+
+    // Resolve identity via the centralized Pamplemouche login.
+    // PampAuth.init() reads #token -> .pamplemouche.com session cookie -> legacy
+    // localStorage, and writes all legacy token keys on success. We mirror the
+    // token into Donjon.auth so existing API calls / save logic keep working.
+    try {
+      if (window.PampAuth) {
+        const pampUser = await PampAuth.init();
+        if (pampUser) Donjon.auth.setToken(PampAuth.getToken());
+      }
+    } catch (e) { /* fall back to legacy token below */ }
 
     if (!Donjon.auth.isAuthed()) {
       showLoginScreen();
